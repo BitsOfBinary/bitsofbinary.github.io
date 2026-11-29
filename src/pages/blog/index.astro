@@ -1,0 +1,57 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SeriesCard from "../../components/SeriesCard.astro";
+import { SERIES_MAP } from "../../data/series";
+import { estimateReadingTime, getPostUrl } from "../../utils/posts";
+
+const allPosts = await getCollection("blog", ({ data }) => !data.draft);
+
+const seriesEntries = Object.values(SERIES_MAP)
+  .map((seriesMeta) => ({
+    meta: seriesMeta,
+    chapters: allPosts.filter((p) => p.data.series === seriesMeta.id),
+  }))
+  .filter((s) => s.chapters.length > 0);
+
+const standalonePosts = allPosts
+  .filter((p) => !p.data.series)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout
+  title="Posts"
+  description="Blog posts and technical series on YARA, malware reverse engineering, and threat intelligence."
+>
+  <section class="border-b border-[var(--border-subtle)] pb-5">
+    <h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+      Posts
+    </h1>
+  </section>
+
+  <section class="mt-6 divide-y divide-[var(--border-subtle)]">
+    {
+      seriesEntries.map(({ meta, chapters }) => (
+        <SeriesCard series={meta} chapters={chapters} showChapterPreview={true} />
+      ))
+    }
+
+    {
+      standalonePosts.map((post) => (
+        <article class="py-5 first:pt-0">
+          <p class="font-mono text-xs text-[var(--text-muted)]">
+            {estimateReadingTime(post.body)} min read
+          </p>
+          <h2 class="mt-1.5 text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+            <a href={getPostUrl(post)} class="hover:text-[var(--accent)] transition-colors">
+              {post.data.title}
+            </a>
+          </h2>
+          <p class="mt-2 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+            {post.data.description}
+          </p>
+        </article>
+      ))
+    }
+  </section>
+</BaseLayout>

@@ -1,0 +1,102 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SeriesCard from "../components/SeriesCard.astro";
+import { PROFILE } from "../data/work";
+import { SERIES_MAP } from "../data/series";
+import { estimateReadingTime, getPostUrl } from "../utils/posts";
+
+const allPosts = await getCollection("blog", ({ data }) => !data.draft);
+
+const seriesEntries = Object.values(SERIES_MAP).map((seriesMeta) => ({
+  meta: seriesMeta,
+  chapters: allPosts.filter((p) => p.data.series === seriesMeta.id),
+}));
+
+const standalonePosts = allPosts
+  .filter((p) => !p.data.series)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout
+  title="BitsOfBinary"
+  description="Threat intelligence, malware reverse engineering, and YARA detection engineering notes by BitsOfBinary."
+>
+  <section class="pb-10">
+    <h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+      {PROFILE.handle}
+    </h1>
+    <p class="mt-1 font-mono text-xs text-[var(--text-muted)]">
+      {PROFILE.tagline}
+    </p>
+    <p class="mt-4 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+      {PROFILE.bio}
+    </p>
+
+    <div class="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[var(--text-secondary)]">
+      <a
+        href="/about/"
+        class="underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)] transition-colors"
+      >
+        About &amp; talks
+      </a>
+      {
+        PROFILE.socials.map((s) => (
+          <>
+            <span class="text-[var(--text-muted)]" aria-hidden="true">&middot;</span>
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)] transition-colors"
+            >
+              {s.label}
+            </a>
+          </>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="border-t border-[var(--border-subtle)] pt-8">
+    <div class="mb-4 flex items-baseline justify-between gap-4">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+        Posts
+      </h2>
+      <a
+        href="/blog/"
+        class="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+      >
+        All posts &rarr;
+      </a>
+    </div>
+
+    <div class="divide-y divide-[var(--border-subtle)]">
+      {
+        seriesEntries
+          .filter((s) => s.chapters.length > 0)
+          .map(({ meta, chapters }) => (
+            <SeriesCard series={meta} chapters={chapters} showChapterPreview={true} />
+          ))
+      }
+
+      {
+        standalonePosts.map((post) => (
+          <article class="py-5 first:pt-0">
+            <p class="font-mono text-xs text-[var(--text-muted)]">
+              {estimateReadingTime(post.body)} min read
+            </p>
+            <h3 class="mt-1.5 text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              <a href={getPostUrl(post)} class="hover:text-[var(--accent)] transition-colors">
+                {post.data.title}
+              </a>
+            </h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+              {post.data.description}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

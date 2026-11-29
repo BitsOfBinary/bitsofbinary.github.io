@@ -1,0 +1,30 @@
+---
+import { PROFILE } from "../data/work";
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="mt-auto border-t border-[var(--border-subtle)] bg-[var(--bg-page)]">
+  <div class="mx-auto flex max-w-[680px] flex-col gap-3 px-5 py-8 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">
+    <p class="font-mono">
+      &copy; {currentYear} {PROFILE.handle}
+    </p>
+    <div class="flex flex-wrap items-center gap-4 font-mono">
+      <a href="/blog/" class="hover:text-[var(--text-primary)] transition-colors">Posts</a>
+      <a href="/about/" class="hover:text-[var(--text-primary)] transition-colors">About</a>
+      <a href="/feed.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a>
+      {
+        PROFILE.socials.map((s) => (
+          <a
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[var(--text-primary)] transition-colors"
+          >
+            {s.label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</footer>

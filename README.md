@@ -1,35 +1,65 @@
 # BitsOfBinary
 
-Personal website and blog for [BitsOfBinary](https://bitsofbinary.github.io), built with Jekyll (`minima` theme) and hosted on GitHub Pages.
+Personal website and technical blog for [BitsOfBinary](https://bitsofbinary.github.io), built with [Astro](https://astro.build), Tailwind CSS, Expressive Code (with custom YARA syntax highlighting), and Pagefind static search, deployed to GitHub Pages via GitHub Actions.
 
 ## Structure
 
-- `_config.yml` — Site metadata, theme, plugins, and build exclusions.
-- `index.md` — Home page (`home` layout listing posts).
-- `about.md` — About page (`/about/`), talks, blogs, and workshops.
-- `_posts/` — Blog posts in `YYYY-MM-DD-slug.md` format.
-- `assets/images/` — Images grouped by post or topic (e.g. `assets/images/100daysofyara/`).
+- `astro.config.mjs` — Astro configuration, Shiki/Expressive Code YARA grammar, sitemap, and Pagefind integration.
+- `src/content.config.ts` — Content collection schema for blog posts and multi-part series.
+- `src/content/blog/` — Markdown posts and series folders (e.g. `100-days-of-yara-2023/`).
+- `src/assets/images/` — Post images optimized automatically at build time.
+- `src/data/series.ts` — Metadata for grouped series cards.
+- `src/data/work.ts` — Structured bio, external research, conference talks, and workshops.
+- `src/grammars/yara.tmLanguage.json` — TextMate grammar for YARA syntax highlighting.
+- `public/` — Static files (`favicon.svg`, `.nojekyll`, and legacy HTML redirects).
+- `.github/workflows/deploy.yml` — Automated GitHub Pages build and deploy workflow.
 
-## Adding a New Post
+## Adding Content
 
-1. Create `_posts/YYYY-MM-DD-your-post-slug.md` with front matter:
+### Standalone Post
 
-   ```markdown
-   ---
-   layout: post
-   title: "Your Post Title"
-   date: YYYY-MM-DD HH:MM:SS -0000
-   categories: yara
-   ---
-   ```
+Create `src/content/blog/my-post-slug.md`:
 
-2. Place any images in `assets/images/your-post-slug/` and reference them with `/assets/images/your-post-slug/image.png`.
+```markdown
+---
+title: "Post Title"
+description: "Concise summary shown in cards and metadata."
+pubDate: 2026-12-01
+tags: ["YARA", "Malware Analysis"]
+---
+```
 
-## Local Preview
+### Multi-Part Series Chapter
 
-Requires Ruby and Bundler:
+1. Add the series metadata entry to `src/data/series.ts`.
+2. Add chapter Markdown files under `src/content/blog/<series-id>/01-chapter-slug.md` with:
 
-```bash
-bundle install
-bundle exec jekyll serve
+```markdown
+---
+title: "Chapter Title"
+description: "Chapter summary."
+pubDate: 2026-12-01
+series: "<series-id>"
+part: 1
+dayRange: "Part 1"
+tags: ["YARA"]
+---
+```
+
+### Talks & External Research
+
+Add entries to `EXTERNAL_BLOGS`, `CONFERENCE_TALKS`, or `WORKSHOPS` in `src/data/work.ts`.
+
+## Local Development
+
+```powershell
+npm install
+npm run dev
+```
+
+To create and verify the production static build (including Pagefind search index):
+
+```powershell
+npm run build
+npm run preview
 ```

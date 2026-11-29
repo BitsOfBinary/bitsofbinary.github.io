@@ -1,0 +1,80 @@
+---
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/400-italic.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-sans/700.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  wide?: boolean;
+}
+
+const {
+  title,
+  description = "Threat intelligence, malware reverse engineering, and YARA detection engineering notes by BitsOfBinary.",
+  canonicalPath = Astro.url.pathname,
+  wide = false,
+} = Astro.props;
+
+const fullTitle = title === "BitsOfBinary" ? title : `${title} | BitsOfBinary`;
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? "https://bitsofbinary.github.io").href;
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="BitsOfBinary RSS"
+      href="/feed.xml"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BitsOfBinary" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem("theme");
+        if (stored === "light") {
+          document.documentElement.classList.remove("dark");
+        } else {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <Header />
+    <main
+      class:list={[
+        "mx-auto w-full flex-1 px-5 py-12 sm:py-14",
+        wide ? "max-w-[1280px]" : "max-w-[680px]",
+      ]}
+    >
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

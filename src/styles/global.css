@@ -1,0 +1,199 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --bg-page: #faf9f6;
+    --bg-surface: #f2efe9;
+    --bg-surface-muted: #eae6de;
+    --bg-code: #f4f2ec;
+    --border-subtle: #e2ddd3;
+    --border-strong: #c8c1b4;
+    --text-primary: #1c1b19;
+    --text-secondary: #524f49;
+    --text-muted: #78736a;
+    --accent: #b45309;
+    --accent-hover: #92400e;
+    --accent-soft: rgba(180, 83, 9, 0.09);
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: #b45309;
+    --pagefind-ui-text: #1c1b19;
+    --pagefind-ui-background: #faf9f6;
+    --pagefind-ui-border: #e2ddd3;
+    --pagefind-ui-tag: #eae6de;
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 6px;
+    --pagefind-ui-font: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --bg-page: #151514;
+    --bg-surface: #1d1c1a;
+    --bg-surface-muted: #252421;
+    --bg-code: #10100f;
+    --border-subtle: #2b2926;
+    --border-strong: #3f3c37;
+    --text-primary: #e7e5e0;
+    --text-secondary: #a6a196;
+    --text-muted: #736f66;
+    --accent: #d98a3c;
+    --accent-hover: #ebb06e;
+    --accent-soft: rgba(217, 138, 60, 0.12);
+    --pagefind-ui-primary: #d98a3c;
+    --pagefind-ui-text: #e7e5e0;
+    --pagefind-ui-background: #151514;
+    --pagefind-ui-border: #2b2926;
+    --pagefind-ui-tag: #252421;
+  }
+
+  html {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1, h2, h3, h4 {
+    scroll-margin-top: 5.25rem;
+  }
+}
+
+/* Prose refinements for technical malware/YARA writing */
+.prose-research {
+  --tw-prose-body: var(--text-primary);
+  --tw-prose-headings: var(--text-primary);
+  --tw-prose-links: var(--text-primary);
+  --tw-prose-bold: var(--text-primary);
+  --tw-prose-counters: var(--text-muted);
+  --tw-prose-bullets: var(--text-muted);
+  --tw-prose-hr: var(--border-subtle);
+  --tw-prose-quotes: var(--text-secondary);
+  --tw-prose-quote-borders: var(--border-strong);
+  --tw-prose-captions: var(--text-muted);
+  --tw-prose-code: var(--text-primary);
+  --tw-prose-th-borders: var(--border-strong);
+  --tw-prose-td-borders: var(--border-subtle);
+}
+
+.prose-research :where(code):not(:where(pre *)) {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 500;
+  padding: 0.12rem 0.34rem;
+  border-radius: 0.25rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.prose-research :where(code):not(:where(pre *))::before,
+.prose-research :where(code):not(:where(pre *))::after {
+  content: none;
+}
+
+.prose-research :where(a) {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.prose-research :where(a:hover) {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.prose-research :where(img) {
+  border-radius: 0.375rem;
+  border: 1px solid var(--border-subtle);
+  background-color: #faf9f6;
+  padding: 0.25rem;
+}
+
+.prose-research :where(.expressive-code) {
+  margin-top: 1.35rem;
+  margin-bottom: 1.35rem;
+}
+
+.prose-research :where(h2) {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.prose-research > :where(h2:first-child) {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Pagefind dark/light overrides (loaded with higher specificity than @pagefind/default-ui) */
+.dark #site-search.pagefind-ui {
+  --pagefind-ui-primary: #d98a3c;
+  --pagefind-ui-text: #e7e5e0;
+  --pagefind-ui-background: #151514;
+  --pagefind-ui-border: #2b2926;
+  --pagefind-ui-tag: #252421;
+}
+
+.dark #site-search .pagefind-ui__search-input {
+  background-color: #151514;
+  color: #e7e5e0;
+  border-color: #3f3c37;
+}
+
+.dark #site-search .pagefind-ui__search-input::placeholder {
+  color: #736f66;
+}
+
+.dark #site-search .pagefind-ui__search-clear {
+  background-color: transparent;
+  color: #a6a196;
+}
+
+.dark #site-search .pagefind-ui__message {
+  color: #a6a196;
+}
+
+.dark #site-search .pagefind-ui__result {
+  border-color: #2b2926;
+}
+
+.dark #site-search .pagefind-ui__result-link {
+  color: #d98a3c;
+}
+
+.dark #site-search .pagefind-ui__result-excerpt,
+.dark #site-search .pagefind-ui__result-title {
+  color: #a6a196;
+}
+
+.dark #site-search mark {
+  background-color: rgba(217, 138, 60, 0.2);
+  color: #ebb06e;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.dark #site-search .pagefind-ui__button {
+  background-color: #252421;
+  color: #e7e5e0;
+  border-color: #3f3c37;
+}

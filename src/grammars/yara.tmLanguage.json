@@ -1,0 +1,193 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "yara",
+  "aliases": ["yar"],
+  "scopeName": "source.yara",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#import" },
+    { "include": "#include" },
+    { "include": "#rule" },
+    { "include": "#sections" },
+    { "include": "#strings" },
+    { "include": "#regex" },
+    { "include": "#hex-block" },
+    { "include": "#variables" },
+    { "include": "#modules" },
+    { "include": "#keywords" },
+    { "include": "#numbers" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.yara",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.yara",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "import": {
+      "match": "\\b(import)\\s+(\"(?:[^\"\\\\]|\\\\.)*\")",
+      "captures": {
+        "1": { "name": "keyword.control.import.yara" },
+        "2": { "name": "string.quoted.double.yara" }
+      }
+    },
+    "include": {
+      "match": "\\b(include)\\s+(\"(?:[^\"\\\\]|\\\\.)*\")",
+      "captures": {
+        "1": { "name": "keyword.control.include.yara" },
+        "2": { "name": "string.quoted.double.yara" }
+      }
+    },
+    "rule": {
+      "begin": "\\b((?:private|global)\\s+)*(rule)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s*(:)\\s*([A-Za-z0-9_\\s]+))?\\s*(\\{)",
+      "beginCaptures": {
+        "1": { "name": "storage.modifier.yara" },
+        "2": { "name": "keyword.declaration.rule.yara" },
+        "3": { "name": "entity.name.type.rule.yara" },
+        "4": { "name": "punctuation.separator.yara" },
+        "5": { "name": "entity.other.attribute-name.tag.yara" },
+        "6": { "name": "punctuation.section.braces.begin.yara" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.braces.end.yara" }
+      },
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#sections" },
+        { "include": "#strings" },
+        { "include": "#regex" },
+        { "include": "#hex-block" },
+        { "include": "#variables" },
+        { "include": "#modules" },
+        { "include": "#keywords" },
+        { "include": "#numbers" },
+        { "include": "#operators" }
+      ]
+    },
+    "sections": {
+      "match": "^\\s*(meta|strings|condition)\\s*(:)",
+      "captures": {
+        "1": { "name": "keyword.control.section.yara" },
+        "2": { "name": "punctuation.separator.section.yara" }
+      }
+    },
+    "strings": {
+      "name": "string.quoted.double.yara",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.yara",
+          "match": "\\\\(?:x[0-9A-Fa-f]{2}|[\\\\\"ntr])"
+        }
+      ]
+    },
+    "regex": {
+      "name": "string.regexp.yara",
+      "begin": "/(?![/*])",
+      "end": "/([is]*)",
+      "endCaptures": {
+        "1": { "name": "storage.modifier.regex.yara" }
+      },
+      "patterns": [
+        {
+          "name": "constant.character.escape.yara",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "hex-block": {
+      "name": "meta.hex.yara",
+      "begin": "\\{",
+      "end": "\\}",
+      "patterns": [
+        { "include": "#comments" },
+        {
+          "name": "constant.numeric.hex.byte.yara",
+          "match": "\\b[0-9A-Fa-f?]{2}\\b"
+        },
+        {
+          "name": "constant.numeric.hex.nibble.yara",
+          "match": "~?[0-9A-Fa-f?]{2}"
+        },
+        {
+          "name": "meta.hex.jump.yara",
+          "match": "\\[\\s*[0-9]*\\s*(?:-\\s*[0-9]*)?\\s*\\]"
+        },
+        {
+          "name": "keyword.operator.hex.yara",
+          "match": "[()|~]"
+        }
+      ]
+    },
+    "variables": {
+      "patterns": [
+        {
+          "name": "variable.other.string.yara",
+          "match": "[$#@!][A-Za-z0-9_*]*"
+        }
+      ]
+    },
+    "modules": {
+      "patterns": [
+        {
+          "name": "support.class.module.yara",
+          "match": "\\b(pe|lnk|math|elf|hash|dotnet|console|time|magic|cuckoo|vt|string)\\b(?=\\.)"
+        },
+        {
+          "name": "support.function.builtin.yara",
+          "match": "\\b(u?int(?:8|16|32)(?:be)?|defined|filesize|entrypoint)\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "storage.modifier.string.yara",
+          "match": "\\b(ascii|wide|nocase|fullword|xor|base64|base64wide|private|global)\\b"
+        },
+        {
+          "name": "keyword.control.yara",
+          "match": "\\b(all|any|none|of|them|for|in|at|and|or|not)\\b"
+        },
+        {
+          "name": "keyword.operator.word.yara",
+          "match": "\\b(contains|icontains|startswith|istartswith|endswith|iendswith|iequals|matches)\\b"
+        },
+        {
+          "name": "constant.language.boolean.yara",
+          "match": "\\b(true|false)\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.yara",
+          "match": "\\b0x[0-9A-Fa-f]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.yara",
+          "match": "\\b[0-9]+\\.[0-9]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.yara",
+          "match": "\\b[0-9]+(?:KB|MB)?\\b"
+        }
+      ]
+    },
+    "operators": {
+      "name": "keyword.operator.yara",
+      "match": "(==|!=|<=|>=|<|>|<<|>>|[+\\-*/%&|^~.=,:()])"
+    }
+  }
+}

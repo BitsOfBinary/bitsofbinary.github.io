@@ -1,0 +1,84 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { SERIES_MAP, type SeriesMeta } from "../../../data/series";
+import { estimateReadingTime, getPostUrl } from "../../../utils/posts";
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection("blog", ({ data }) => !data.draft);
+  return Object.values(SERIES_MAP).map((seriesMeta) => ({
+    params: { series: seriesMeta.id },
+    props: {
+      seriesMeta,
+      chapters: allPosts
+        .filter((p) => p.data.series === seriesMeta.id)
+        .sort((a, b) => (a.data.part ?? 0) - (b.data.part ?? 0)),
+    },
+  }));
+}
+
+interface Props {
+  seriesMeta: SeriesMeta;
+  chapters: Awaited<ReturnType<typeof getCollection<"blog">>>;
+}
+
+const { seriesMeta, chapters } = Astro.props;
+const totalMinutes = chapters.reduce((sum, ch) => sum + estimateReadingTime(ch.body), 0);
+---
+
+<BaseLayout title={seriesMeta.title} description={seriesMeta.description}>
+  <div data-pagefind-body>
+    <div class="mb-6 font-mono text-xs text-[var(--text-muted)]">
+      <a href="/blog/" class="hover:text-[var(--text-primary)] transition-colors">Posts</a>
+      <span class="mx-2">/</span>
+      <span class="text-[var(--text-secondary)]">{seriesMeta.title}</span>
+    </div>
+
+    <header class="pb-8">
+      <p class="font-mono text-xs text-[var(--text-muted)]">
+        Series &middot; {chapters.length} chapters &middot; ~{totalMinutes} min read
+      </p>
+      <h1 class="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        {seriesMeta.title}
+      </h1>
+      <p class="mt-2 text-[15px] font-medium text-[var(--text-secondary)]">
+        {seriesMeta.subtitle}
+      </p>
+      <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+        {seriesMeta.description}
+      </p>
+    </header>
+
+    <section class="border-t border-[var(--border-subtle)] pt-6">
+      <h2 class="mb-2 font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+        Chapters
+      </h2>
+      <ol class="divide-y divide-[var(--border-subtle)]">
+        {
+          chapters.map((ch) => {
+            const readMins = estimateReadingTime(ch.body);
+            return (
+              <li class="py-4">
+                <a href={getPostUrl(ch)} class="group block">
+                  <div class="flex items-baseline justify-between gap-4 font-mono text-xs text-[var(--text-muted)]">
+                    <span>
+                      {String(ch.data.part ?? 0).padStart(2, "0")}
+                      {ch.data.dayRange ? ` · ${ch.data.dayRange}` : ""}
+                    </span>
+                    <span>{readMins} min</span>
+                  </div>
+                  <h3 class="mt-1 text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                    {ch.data.title}
+                  </h3>
+                  <p class="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {ch.data.description}
+                  </p>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </section>
+  </div>
+</BaseLayout>

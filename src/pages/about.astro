@@ -1,0 +1,86 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  PROFILE,
+  EXTERNAL_BLOGS,
+  CONFERENCE_TALKS,
+  WORKSHOPS,
+  type WorkItem,
+} from "../data/work";
+
+const sections: { heading: string; items: WorkItem[] }[] = [
+  { heading: "Published Threat Research", items: EXTERNAL_BLOGS },
+  { heading: "Conference Talks", items: CONFERENCE_TALKS },
+  { heading: "Workshops", items: WORKSHOPS },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="Background, threat intelligence research, conference talks, and workshops by BitsOfBinary."
+>
+  <div data-pagefind-body class="space-y-10">
+    <section class="border-b border-[var(--border-subtle)] pb-8">
+      <h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+        About
+      </h1>
+      <p class="mt-4 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+        {PROFILE.bio}
+      </p>
+
+      <div class="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[var(--text-secondary)]">
+        {
+          PROFILE.socials.map((s, idx) => (
+            <>
+              {idx > 0 && (
+                <span class="text-[var(--text-muted)]" aria-hidden="true">&middot;</span>
+              )}
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)] transition-colors"
+              >
+                {s.label} ({s.handle})
+              </a>
+            </>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      sections.map((section) => (
+        <section>
+          <h2 class="mb-3 font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+            {section.heading}
+          </h2>
+          <ul class="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
+            {section.items.map((item) => (
+              <li class="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-4">
+                <span class="w-20 shrink-0 font-mono text-xs text-[var(--text-muted)]">
+                  {item.dateLabel}
+                </span>
+                <div class="min-w-0">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)] transition-colors"
+                  >
+                    {item.title}
+                  </a>
+                  {item.venue && (
+                    <span class="ml-2 font-mono text-xs text-[var(--text-muted)]">
+                      &mdash; {item.venue}
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
