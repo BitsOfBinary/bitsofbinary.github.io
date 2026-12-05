@@ -1,22 +1,32 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SeriesCard from "../../components/SeriesCard.astro";
-import { SERIES_MAP } from "../../data/series";
-import { estimateReadingTime, getPostUrl } from "../../utils/posts";
+import { SERIES_MAP, type SeriesMeta } from "../../data/series";
+import { estimateReadingTime, formatPostDate, getPostUrl } from "../../utils/posts";
 
 const allPosts = await getCollection("blog", ({ data }) => !data.draft);
 
-const seriesEntries = Object.values(SERIES_MAP)
-  .map((seriesMeta) => ({
-    meta: seriesMeta,
-    chapters: allPosts.filter((p) => p.data.series === seriesMeta.id),
-  }))
+type FeedItem =
+  | { kind: "series"; meta: SeriesMeta; chapters: CollectionEntry<"blog">[]; sortDate: number }
+  | { kind: "post"; post: CollectionEntry<"blog">; sortDate: number };
+
+const seriesItems: FeedItem[] = Object.values(SERIES_MAP)
+  .map((seriesMeta) => {
+    const chapters = allPosts.filter((p) => p.data.series === seriesMeta.id);
+    const sortDate =
+      chapters.length > 0
+        ? Math.max(...chapters.map((c) => c.data.pubDate.valueOf()))
+        : 0;
+    return { kind: "series" as const, meta: seriesMeta, chapters, sortDate };
+  })
   .filter((s) => s.chapters.length > 0);
 
-const standalonePosts = allPosts
+const standaloneItems: FeedItem[] = allPosts
   .filter((p) => !p.data.series)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  .map((post) => ({ kind: "post" as const, post, sortDate: post.data.pubDate.valueOf() }));
+
+const feedItems = [...seriesItems, ...standaloneItems].sort((a, b) => b.sortDate - a.sortDate);
 ---
 
 <BaseLayout
@@ -31,27 +41,28 @@ const standalonePosts = allPosts
 
   <section class="mt-6 divide-y divide-[var(--border-subtle)]">
     {
-      seriesEntries.map(({ meta, chapters }) => (
-        <SeriesCard series={meta} chapters={chapters} showChapterPreview={true} />
-      ))
-    }
-
-    {
-      standalonePosts.map((post) => (
-        <article class="py-5 first:pt-0">
-          <p class="font-mono text-xs text-[var(--text-muted)]">
-            {estimateReadingTime(post.body)} min read
-          </p>
-          <h2 class="mt-1.5 text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-            <a href={getPostUrl(post)} class="hover:text-[var(--accent)] transition-colors">
-              {post.data.title}
-            </a>
-          </h2>
-          <p class="mt-2 text-[15px] leading-relaxed text-[var(--text-secondary)]">
-            {post.data.description}
-          </p>
-        </article>
-      ))
+      feedItems.map((item) =>
+        item.kind === "series" ? (
+          <SeriesCard series={item.meta} chapters={item.chapters} showChapterPreview={true} />
+        ) : (
+          <article class="py-5 first:pt-0">
+            <p class="font-mono text-xs text-[var(--text-muted)]">
+              <time datetime={item.post.data.pubDate.toISOString().slice(0, 10)}>
+                {formatPostDate(item.post.data.pubDate)}
+              </time>
+              {" "}&middot; {estimateReadingTime(item.post.body)} min read
+            </p>
+            <h2 class="mt-1.5 text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              <a href={getPostUrl(item.post)} class="hover:text-[var(--accent)] transition-colors">
+                {item.post.data.title}
+              </a>
+            </h2>
+            <p class="mt-2 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+              {item.post.data.description}
+            </p>
+          </article>
+        )
+      )
     }
   </section>
 </BaseLayout>

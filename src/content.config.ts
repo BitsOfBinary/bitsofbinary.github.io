@@ -11,6 +11,7 @@ const blog = defineCollection({
     series: z.string().optional(),
     part: z.number().optional(),
     dayRange: z.string().optional(),
+    embed: z.enum(["ransomware-race"]).optional(),
     draft: z.boolean().default(false),
   }),
 });
