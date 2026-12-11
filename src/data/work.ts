@@ -6,10 +6,21 @@ export interface WorkItem {
   venue?: string;
 }
 
+export interface ProjectItem {
+  title: string;
+  language: string;
+  url: string;
+  description: string;
+}
+
 export const PROFILE = {
   handle: "BitsOfBinary",
   tagline: "Threat Intelligence",
   bio: "I have worked in threat intelligence since 2017, specialising in threat actor tracking and malware reverse engineering.",
+  aboutBio: [
+    "Hi, I'm John (BitsOfBinary). I work in threat intelligence, mostly on the engineering and analysis side, covering threat actor tracking and malware analysis. I currently work for Deliveroo/DoorDash, and was previously at PwC.",
+    "This blog is where I write about random topics that interest me. Views and posts here are my own.",
+  ],
   focusAreas: [
     {
       label: "Threat Actor Tracking",
@@ -29,6 +40,30 @@ export const PROFILE = {
     { label: "X / Twitter", href: "https://x.com/BitsOfBinary", handle: "@BitsOfBinary" },
   ],
 };
+
+export const PROJECTS: ProjectItem[] = [
+  {
+    title: "YaraBuilder",
+    language: "Python",
+    url: "https://github.com/BitsOfBinary/yarabuilder",
+    description:
+      "Open-source Python library for building and managing YARA rules programmatically.",
+  },
+  {
+    title: "YARA LNK Module",
+    language: "C",
+    url: "https://github.com/VirusTotal/yara/pull/1732",
+    description:
+      "Wrote a C module for YARA to parse Windows Shortcut (.lnk) files (PR #1732), which was later adapted into the YARA-X lnk module.",
+  },
+  {
+    title: "IIS Helper IDA Pro Plugin",
+    language: "Python",
+    url: "https://github.com/PwCUK-CTO/iis-helper-plugin",
+    description:
+      "Sole author of an open-source IDA Pro plugin to automate reverse engineering of native Microsoft IIS modules, released alongside LABScon 2024 research.",
+  },
+];
 
 export const EXTERNAL_BLOGS: WorkItem[] = [
   {

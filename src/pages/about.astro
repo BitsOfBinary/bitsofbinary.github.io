@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import {
   PROFILE,
+  PROJECTS,
   EXTERNAL_BLOGS,
   CONFERENCE_TALKS,
   WORKSHOPS,
@@ -17,16 +18,16 @@ const sections: { heading: string; items: WorkItem[] }[] = [
 
 <BaseLayout
   title="About"
-  description="Background, threat intelligence research, conference talks, and workshops by BitsOfBinary."
+  description="Background, open-source projects, threat intelligence research, conference talks, and workshops by BitsOfBinary."
 >
   <div data-pagefind-body class="space-y-10">
     <section class="border-b border-[var(--border-subtle)] pb-8">
       <h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
         About
       </h1>
-      <p class="mt-4 text-[15px] leading-relaxed text-[var(--text-secondary)]">
-        {PROFILE.bio}
-      </p>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+        {PROFILE.aboutBio.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
 
       <div class="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[var(--text-secondary)]">
         {
@@ -47,6 +48,34 @@ const sections: { heading: string; items: WorkItem[] }[] = [
           ))
         }
       </div>
+    </section>
+
+    <section>
+      <h2 class="mb-3 font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+        Open-Source and Technical Projects
+      </h2>
+      <ul class="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
+        {PROJECTS.map((project) => (
+          <li class="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-4">
+            <span class="w-20 shrink-0 font-mono text-xs text-[var(--text-muted)]">
+              {project.language}
+            </span>
+            <div class="min-w-0">
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)] transition-colors"
+              >
+                {project.title}
+              </a>
+              <p class="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {project.description}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
 
     {
