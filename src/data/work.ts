@@ -43,6 +43,13 @@ export const PROFILE = {
 
 export const PROJECTS: ProjectItem[] = [
   {
+    title: "Ashlar",
+    language: "Python",
+    url: "https://github.com/BitsOfBinary/ashlar",
+    description:
+      "Agentic threat intelligence skills paired with a deterministic Python CLI for structured, auditable assessments.",
+  },
+  {
     title: "YaraBuilder",
     language: "Python",
     url: "https://github.com/BitsOfBinary/yarabuilder",

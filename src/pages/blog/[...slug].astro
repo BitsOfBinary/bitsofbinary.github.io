@@ -248,5 +248,11 @@ const hasRansomwareRace = post.data.embed === "ransomware-race";
         });
       });
     }
+
+    if (document.querySelector(".mermaid-diagram")) {
+      import("../../scripts/mermaid").then(({ initMermaidDiagrams }) => {
+        initMermaidDiagrams();
+      });
+    }
   </script>
 </BaseLayout>

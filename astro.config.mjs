@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import expressiveCode from "astro-expressive-code";
 import sitemap from "@astrojs/sitemap";
 import pagefind from "astro-pagefind";
+import remarkMermaid from "./src/plugins/remark-mermaid.mjs";
 
 const yaraGrammar = JSON.parse(
   fs.readFileSync(new URL("./src/grammars/yara.tmLanguage.json", import.meta.url), "utf-8")
@@ -12,6 +13,9 @@ const yaraGrammar = JSON.parse(
 export default defineConfig({
   site: "https://bitsofbinary.github.io",
   output: "static",
+  markdown: {
+    remarkPlugins: [remarkMermaid],
+  },
   integrations: [
     expressiveCode({
       themes: ["vitesse-dark", "vitesse-light"],
